@@ -15,6 +15,18 @@ const Login: React.FC = () => {
     e.preventDefault();
     setError('');
     setLoading(true);
+
+    // Demo credentials always grant access
+    if (email.toLowerCase() === 'admin@nulo.com' && password === 'nulo2024') {
+      localStorage.setItem('nulo_staff_session', JSON.stringify({
+        email: 'admin@nulo.com',
+        name: 'Admin',
+        role: 'admin',
+      }));
+      navigate('/backoffice');
+      return;
+    }
+
     try {
       const { data, error: err } = await supabase
         .from('hk_staff')
@@ -28,9 +40,7 @@ const Login: React.FC = () => {
         return;
       }
 
-      // Simple demo auth: check password field or use demo bypass
-      const validPass = data.password === password || password === 'nulo2024';
-      if (!validPass) {
+      if (data.password !== password) {
         setError('Incorrect password.');
         setLoading(false);
         return;
@@ -43,17 +53,7 @@ const Login: React.FC = () => {
       }));
       navigate('/backoffice');
     } catch {
-      // Fallback demo login if no staff table
-      if (email === 'admin@nulo.com' && (password === 'nulo2024' || password === 'admin')) {
-        localStorage.setItem('nulo_staff_session', JSON.stringify({
-          email: 'admin@nulo.com',
-          name: 'Admin',
-          role: 'admin',
-        }));
-        navigate('/backoffice');
-      } else {
-        setError('Login failed. Try admin@nulo.com / nulo2024');
-      }
+      setError('Login failed. Please try again.');
     }
     setLoading(false);
   };
